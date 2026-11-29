@@ -163,7 +163,7 @@ async def logout_all_devices(
             family_id = payload.get("fid")
             if family_id:
                 uuid.UUID(str(family_id))
-                await revoke_single_device(str(current_user.id), str(family_id))
+                await revoke_all_devices(str(current_user.id))
         except (jwt.InvalidTokenError, ValueError):
             pass
 
