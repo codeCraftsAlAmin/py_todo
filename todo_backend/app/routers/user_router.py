@@ -199,11 +199,17 @@ async def get_user_by_id(id: uuid.UUID, db: SessionDep):
 
 # delete user
 @router.delete("/me/delete-user", status_code=status.HTTP_200_OK)
-async def delete_user(db: SessionDep, current_user: CurrentUser):
+async def delete_user(response: Response, db: SessionDep, current_user: CurrentUser):
+    user_id = str(current_user.id)
     user_repo = UserRepository(db)
 
     delete_user_service = user_service.UserService(user_repo)
     await delete_user_service.delete_user(user=current_user)
+    await revoke_all_devices(user_id)
+
+    response.delete_cookie(key="access_token")
+    response.delete_cookie(key="refresh_token")
+
     return {"message": "User deleted successfully!"}
 
 

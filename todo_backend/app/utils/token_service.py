@@ -105,7 +105,9 @@ async def create_token_family(
 
     current_hash = hash_token(raw_token=raw_refresh_token)
     family_key = f"rt:family:{family_id}"
-    user_families_key = f"user:families:{user_id}"
+    user_families_key = (
+        f"user:families:{user_id}"  # to recognize the devices user logged in
+    )
 
     pipe = redis_client.pipeline()
     pipe.hset(
