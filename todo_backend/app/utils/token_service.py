@@ -32,7 +32,7 @@ local now_ts = tonumber(ARGV[3])
 local idle_ttl = tonumber(ARGV[4])
 local family_id = ARGV[5]
 
--- 1. check family exists or not(logout if not)
+-- 1. check family exists or not(logout if family doesn't exist)
 if redis.call('EXISTS', family_key) == 0 then
     redis.call('SREM', user_families_key, family_id)
     return {'EXPIRED', 0}
@@ -42,7 +42,7 @@ local status = redis.call('HGET', family_key, 'status')
 local current_hash = redis.call('HGET', family_key, 'current_hash')
 local abs_exp = tonumber(redis.call('HGET', family_key, 'abs_exp')or '0')
 
--- 2. family already logged out or not
+-- 2. check whether family already logged out or not
 if status ~= 'active' then
     return {'REVOKED', 0}
 end
@@ -56,7 +56,6 @@ end
 
 -- 4. token reuse detection, if yes then revoke the token family and shut down the session 
 if redis.call('EXISTS', used_key) == 1 then
-    redis.call('HSET', family_key, 'status', 'revoked')
     redis.call('DEL', family_key)
     redis.call('SREM', user_families_key, family_id)
     return {'REUSE_DETECTED', 0}
@@ -88,6 +87,7 @@ if current_index_ttl < remaining_abs then
     redis.call('EXPIRE', user_families_key, remaining_abs)
 end
 
+-- finally return Rotation successfull and the (max_age = effective_ttl)
 return {'ROTATED', effective_ttl}
 """
 
