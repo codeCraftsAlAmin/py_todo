@@ -136,5 +136,4 @@ class UserService:
 
         # update the new pass in db
         user.hashed_password = hash_new_pass
-
         return await self.user_repo.update(user_data=user)

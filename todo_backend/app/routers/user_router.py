@@ -229,7 +229,10 @@ async def update_user(user: UserUpdate, db: SessionDep, current_user: CurrentUse
 # change password
 @router.patch("/me/change-password", status_code=status.HTTP_200_OK)
 async def change_password(
-    password: UserChangePassword, db: SessionDep, current_user: CurrentUser
+    password: UserChangePassword,
+    response: Response,
+    db: SessionDep,
+    current_user: CurrentUser,
 ):
     user_repo = UserRepository(db)
 
@@ -237,7 +240,11 @@ async def change_password(
     await change_password_service.change_password(
         id=current_user.id, passwords=password
     )
-    return {"message": "Your password changed successfully!"}
+    # remove token session from redis
+    await revoke_all_devices(user_id=str(current_user.id))
+    # remove tokens from cookie
+    remove_auth_cookies(response=response)
+    return {"message": "Your password changed successfully! Please log in again."}
 
 
 # refresh token & rotate access

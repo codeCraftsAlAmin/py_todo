@@ -212,6 +212,7 @@ def set_auth_cookies(
             secure=secure,  # will be True in production
             samesite="lax",
             max_age=max_age,
+            path="/api/auth/users",  # cookie will be send to only this url
         )
 
 
@@ -230,4 +231,5 @@ def remove_auth_cookies(response: Response):
         httponly=True,
         secure=secure,
         samesite="lax",
+        path="/api/auth/users",
     )
