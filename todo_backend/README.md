@@ -364,3 +364,5 @@ todo_backend/
 **Note:**: for `Concurrent refresh` we need Frontend coordination.
 
 ---
+## Token Flow
+![Token Rotation Flow](./assets/token-flow.svg)
