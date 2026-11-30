@@ -32,7 +32,7 @@ local now_ts = tonumber(ARGV[3])
 local idle_ttl = tonumber(ARGV[4])
 local family_id = ARGV[5]
 
--- 1. check family exists or not(logout if family doesn't exist)
+-- 1. delete family_key & user_families_key if it doesn't exist
 if redis.call('EXISTS', family_key) == 0 then
     redis.call('SREM', user_families_key, family_id)
     return {'EXPIRED', 0}
@@ -42,12 +42,12 @@ local status = redis.call('HGET', family_key, 'status')
 local current_hash = redis.call('HGET', family_key, 'current_hash')
 local abs_exp = tonumber(redis.call('HGET', family_key, 'abs_exp')or '0')
 
--- 2. check whether family already logged out or not
+-- 2. logout user if status !== 'active'
 if status ~= 'active' then
     return {'REVOKED', 0}
 end
 
--- 3. check absolute expiration
+-- 3. delete family_key & user_family_id if abs_exp < now_ts
 if now_ts >= abs_exp then
     redis.call('DEL', family_key)
     redis.call('SREM', user_families_key, family_id)
@@ -61,12 +61,12 @@ if redis.call('EXISTS', used_key) == 1 then
     return {'REUSE_DETECTED', 0}
 end
 
--- 5. check current token hash
+-- 5. return invalid if current_hash !== submitted_hash
 if current_hash ~= submitted_hash then
     return {'INVALID', 0}
 end 
 
--- 6. determinig effective ttl: min(idle_ttl, remaining_absolute_ttl)
+-- 6. if remaining_abs < idle_ttl then => effective_ttl = remaining_abs
 local remaining_abs = abs_exp - now_ts
 local effective_ttl = idle_ttl
 
@@ -75,7 +75,7 @@ if remaining_abs < idle_ttl then
 end
 
 -- 7. atomic roation
--- maked old hashed token as 'used'
+-- marked old hashed token as 'used'
 redis.call('SETEX', used_key, remaining_abs, 'used')
 
 -- set new token hased as 'current_hash' and reset 'idl ttl'
