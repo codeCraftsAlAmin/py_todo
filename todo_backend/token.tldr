@@ -1106,9 +1106,9 @@
 			"typeName": "binding"
 		},
 		{
-			"x": 68.59913842445587,
-			"y": -217.50886748441133,
-			"z": 0.7144929,
+			"x": 301.7130163712579,
+			"y": -5561.061763304405,
+			"z": 0.6756405894678066,
 			"meta": {},
 			"id": "camera:page:page",
 			"typeName": "camera"
@@ -1480,7 +1480,7 @@
 				"scale": 1
 			},
 			"parentId": "page:page",
-			"index": "b0ffnad",
+			"index": "b0iwtM",
 			"typeName": "shape"
 		},
 		{
@@ -2482,32 +2482,7 @@
 			"editingShapeId": null,
 			"croppingShapeId": null,
 			"selectedShapeIds": [
-				"shape:goXQTN2KsivGnQ7fP8BvR",
-				"shape:Y2xP8iqQJA_xm17OhITYz",
-				"shape:-mjroIcG-RnQ9_pNI_9K9",
-				"shape:kiLUB-SARC61_egUUZ2VU",
-				"shape:MgP127cM6Wm50bycKM3sb",
-				"shape:wz4LgIOW0eJOCF_MT_mA-",
-				"shape:cEGrmhFnh7Xduf2oh0wYf",
-				"shape:XhU70aFtgQv6R8pPSZVgF",
-				"shape:CMLbpa7kxjcpPydvQQ3uY",
-				"shape:3aikXbmhPmd9iOrbThFSe",
-				"shape:oJh2JG3PTnc2euqTBWp1J",
-				"shape:1rDPDekEqxpF-VQY2tg9l",
-				"shape:cb1N139qJCquFEOmleadT",
-				"shape:PiJD2Jj6uGJXTgqJiuUVH",
-				"shape:R7Lgz1DMd1apGM3BoeovK",
-				"shape:TOqKdXq1-v4rxoyFXxx5S",
-				"shape:pao_OY3PXTs1VuXwiNPdq",
-				"shape:gsudNEnmn5WZsXwESvbf4",
-				"shape:t8kXjPUUgCGm8hWNfbPKe",
-				"shape:Gpxp8hHPSI-4X_wmKq9SE",
-				"shape:94-FKIBEddDHL3_crCE09",
-				"shape:tWIlIWLdQFajIZi61ta9i",
-				"shape:ePxxvmCiJ8GW8TNqjpPje",
-				"shape:06pRsrjkAkKe10KRzRLZh",
-				"shape:FwngtZEMkysdlnoDowCyC",
-				"shape:IHH-NQSnGkbcs7pa9pcS2"
+				"shape:_ibdCeJbbN9f4yvvPRzAM"
 			],
 			"hoveredShapeId": null,
 			"erasingShapeIds": [],
@@ -4381,13 +4356,13 @@
 			"id": "binding:SlwuCTax5PLf8UCmKOAPZ",
 			"type": "arrow",
 			"fromId": "shape:_ibdCeJbbN9f4yvvPRzAM",
-			"toId": "shape:htyZjRn7RvPlV8-7GoLeL",
+			"toId": "shape:29hA-UO4-_m2e9QCOutEs",
 			"props": {
 				"isPrecise": true,
 				"isExact": false,
 				"normalizedAnchor": {
-					"x": 0.0037372697637131093,
-					"y": 0.7027520146596786
+					"x": 0.29854148438460404,
+					"y": 0.8864177637128016
 				},
 				"snap": "none",
 				"terminal": "end"
@@ -4882,16 +4857,11 @@
 		{
 			"followingUserId": null,
 			"opacityForNextShape": 1,
-			"stylesForNextShape": {
-				"tldraw:size": "m",
-				"tldraw:font": "draw",
-				"tldraw:color": "blue",
-				"tldraw:geo": "rectangle"
-			},
+			"stylesForNextShape": {},
 			"brush": null,
 			"scribbles": [],
 			"cursor": {
-				"type": "move",
+				"type": "grabbing",
 				"rotation": 0
 			},
 			"isFocusMode": false,
@@ -4901,7 +4871,7 @@
 			"screenBounds": {
 				"x": 0,
 				"y": 0,
-				"w": 1908.000244140625,
+				"w": 1687.68017578125,
 				"h": 897.1201171875
 			},
 			"insets": [
