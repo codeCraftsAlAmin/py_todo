@@ -379,6 +379,7 @@ todo_backend/
 ## Pytest
 
 we use `pytest` to check if the system/function works as expcted. pytest is a framework
+
 **Note:** use `test_ prefix` for every test file & test function
 
 ```bash
