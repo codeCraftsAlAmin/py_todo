@@ -76,6 +76,11 @@ todo_backend/
 │      ├── token_service.py
 │      └── email_service.py
 │
+├── tests/
+│   ├── conftest.py # common setup and fixtures of all tests
+│   ├── test_auth.py # authentication related test
+│   └── test_todos.py # todo related test
+│
 ├── .env
 ├── .env.example
 ├── .gitignore
