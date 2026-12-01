@@ -389,6 +389,26 @@ python -m pip install pytest pytest-asyncio httpx
 uv add pytest pytest-asyncio httpx
 ```
 
+```bash
+# install code coverage
+python -m pip install pytest-cov
+# or
+uv add pytest-cov
+```
+
+### code coverage
+
+```bash
+# all test coverage
+pytest --cov=app
+
+# to see which part of code is still untested
+pytest --cov=app --cov-report=term-missing
+
+# HTML report
+pytest --cov=app --cov-report=html
+```
+
 ### directory flow
 
 ```bash
@@ -408,5 +428,7 @@ my_project/
 
 - first of all test the `/health` route.
 - do not use your main DB for testing, rahter use a `Test DB`.
-- clean DB after every test
-- next data should not be depended on previous one
+- clean DB after every test.
+- next data should not be depended on the previous one.
+- use `@pytest.mark.asyncio` to test async functions.
+- user `code coverage`
