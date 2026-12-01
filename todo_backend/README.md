@@ -403,3 +403,10 @@ my_project/
 │   └── test_todos.py # todo related test
 └── pyproject.toml # pytest configuration(optional)
 ```
+
+**\*instructions:**
+
+- first of all test the `/health` route.
+- do not use your main DB for testing, rahter use a `Test DB`.
+- clean DB after every test
+- next data should not be depended on previous one
