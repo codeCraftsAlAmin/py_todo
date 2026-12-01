@@ -364,5 +364,33 @@ todo_backend/
 **Note:**: for `Concurrent refresh` we need Frontend coordination.
 
 ---
+
 ## Token Flow
+
 ![Token Rotation Flow](./assets/token-flow.svg)
+
+---
+
+## Pytest
+
+we use `pytest` to check if the system/function works as expcted. pytest is a framework
+
+```bash
+# to install pytest
+python -m pip install pytest pytest-asyncio httpx
+```
+
+### directory flow
+
+```bash
+my_project/
+├── app/
+│   ├── main.py
+│   ├── routers/
+│   └── services/
+├── tests/
+│   ├── conftest.py # common setup and fixtures of all tests
+│   ├── test_auth.py # authentication related test
+│   └── test_todos.py # todo related test
+└── pyproject.toml # pytest configuration(optional)
+```
