@@ -404,7 +404,7 @@ my_project/
 └── pyproject.toml # pytest configuration(optional)
 ```
 
-**\*instructions:**
+**instructions:**
 
 - first of all test the `/health` route.
 - do not use your main DB for testing, rahter use a `Test DB`.
