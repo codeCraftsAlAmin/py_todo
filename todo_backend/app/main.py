@@ -52,9 +52,9 @@ app.include_router(user_router.router)
 app.include_router(todo_router.router)
 
 
-@app.get("/")
-def read_root():
-    return {"message": "PyTodo's API is runnig"}
+@app.get("/health")
+def health_check():
+    return {"status": "ok"}
 
 
 # handle error

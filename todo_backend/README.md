@@ -385,6 +385,8 @@ we use `pytest` to check if the system/function works as expcted. pytest is a fr
 ```bash
 # to install pytest
 python -m pip install pytest pytest-asyncio httpx
+# or
+uv add pytest pytest-asyncio httpx
 ```
 
 ### directory flow
