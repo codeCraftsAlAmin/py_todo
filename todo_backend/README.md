@@ -382,11 +382,13 @@ we use `pytest` to check if the system/function works as expcted. pytest is a fr
 
 **Note:** use `test_ prefix` for every test file & test function
 
+**FastApi async application test foundation:** `AsyncClient + ASGITransport + SQLite test database + FakeAsyncRedis + Dependency Override`
+
 ```bash
 # to install pytest
-python -m pip install pytest pytest-asyncio httpx
+python -m pip install pytest-asyncio httpx aiosqlite fakeredis[lua]
 # or
-uv add pytest pytest-asyncio httpx
+uv add pytest-asyncio httpx aiosqlite fakeredis[lua]
 ```
 
 ```bash
