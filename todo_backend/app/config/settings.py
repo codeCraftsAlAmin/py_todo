@@ -24,6 +24,9 @@ class EnvVars(BaseSettings):
     REFRESH_TOKEN_IDLE_DAYS: int = 7
     REFRESH_TOKEN_ABSOLUTE_DAYS: int = 30
 
+    # test db
+    TEST_TODO_DB: str
+
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
 

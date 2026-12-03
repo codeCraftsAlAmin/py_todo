@@ -91,8 +91,6 @@ end
 return {'ROTATED', effective_ttl}
 """
 
-rotate_family_script = redis_client.register_script(ROTATE_TOKEN_FAMILY_LUA)
-
 
 # create new `token family` for new login and returns effective ttl
 async def create_token_family(
@@ -144,7 +142,8 @@ async def rotate_family_token(
     used_key = f"rt:used:{family_id}:{submitted_hash}"
     user_families_key = f"user:families:{user_id}"
 
-    status_code, effective_ttl = await rotate_family_script(
+    script = redis_client.register_script(ROTATE_TOKEN_FAMILY_LUA)
+    status_code, effective_ttl = await script(
         keys=[family_key, used_key, user_families_key],
         args=[submitted_hash, new_hash, now_ts, idle_ttl, family_id],
     )

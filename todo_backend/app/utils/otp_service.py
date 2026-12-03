@@ -41,8 +41,6 @@ else
 end
 """
 
-verify_otp_script = redis_client.register_script(VERIFY_OTP_LUA)
-
 
 def generate_otp() -> str:
     return f"{secrets.randbelow(1_000_000):06d}"
@@ -79,7 +77,8 @@ async def verify_otp(email: str, submitted_otp: str) -> tuple[bool, str]:
     otp_key = f"otp:verify:{normalized_email}"
     attempts_key = f"otp:attempts:{normalized_email}"
 
-    status_code, remaining = await verify_otp_script(
+    script = redis_client.register_script(VERIFY_OTP_LUA)
+    status_code, remaining = await script(
         keys=[otp_key, attempts_key], args=[_hash_otp(submitted_otp), max_otp_attempts]
     )
 

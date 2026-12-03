@@ -386,9 +386,9 @@ we use `pytest` to check if the system/function works as expcted. pytest is a fr
 
 ```bash
 # to install pytest
-python -m pip install pytest-asyncio httpx aiosqlite fakeredis[lua]
+python -m pip install pytest-asyncio httpx fakeredis[lua]
 # or
-uv add pytest-asyncio httpx aiosqlite fakeredis[lua]
+uv add pytest-asyncio httpx fakeredis[lua]
 ```
 
 ```bash
