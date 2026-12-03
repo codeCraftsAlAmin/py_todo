@@ -12,12 +12,10 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.pool import NullPool
 
-test_todo_url = setting.TEST_TODO_DB
-
 
 @pytest_asyncio.fixture(scope="session")
 async def pg_engine():
-    engine = create_async_engine(test_todo_url, poolclass=NullPool)
+    engine = create_async_engine(setting.TEST_TODO_DB, poolclass=NullPool)
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.drop_all)
         await conn.run_sync(Base.metadata.create_all)
