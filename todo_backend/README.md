@@ -434,4 +434,10 @@ my_project/
 - use `@pytest.mark.asyncio` to test async functions.
 - use `code coverage`. it allows to see how much of the code is under testing and how much of them is still untested
 
-`pytest tests/test_auth_flow.py::test_2_refresh_token_reuse_detection_isolated        `
+### pytest CLI commands
+
+`pytest` -- to run all tests at a time.
+`pytest -v` -- to see all tests in deatils.
+`pytest -s` -- shows `print()` statement in terminal.
+`pytest tests/test_file.py` -- to run a certain test file.
+`pytest tests/test_auth_flow.py::test_2` -- to run a certain test/operation.
