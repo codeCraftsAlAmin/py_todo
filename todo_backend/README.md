@@ -432,4 +432,4 @@ my_project/
 - do not use your main DB for testing, rahter use a `Test DB`.
 - clean DB after every test(next data should not be depended on the previous one).
 - use `@pytest.mark.asyncio` to test async functions.
-- user `code coverage`. it allows to see how much of the code is under testing and how much of them is still untested
+- use `code coverage`. it allows to see how much of the code is under testing and how much of them is still untested
