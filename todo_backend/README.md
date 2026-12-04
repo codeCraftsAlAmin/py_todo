@@ -433,3 +433,5 @@ my_project/
 - clean DB after every test(next data should not be depended on the previous one).
 - use `@pytest.mark.asyncio` to test async functions.
 - use `code coverage`. it allows to see how much of the code is under testing and how much of them is still untested
+
+`pytest tests/test_auth_flow.py::test_2_refresh_token_reuse_detection_isolated        `

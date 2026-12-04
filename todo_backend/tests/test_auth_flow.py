@@ -85,3 +85,39 @@ async def test_2_refresh_token_reuse_detection_isolated(client, verified_user):
     # now user's (victim's) second token also must be blocked on the original client
     victim_res = await client.post("/api/auth/users/refresh-token")
     assert victim_res.status_code == 401
+
+
+@pytest.mark.asyncio
+async def test_3_change_password_cleanup_and_invalidation(client, verified_user):
+    res = await client.post(
+        "/api/auth/users/login",
+        data={"username": verified_user.email, "password": "StrongPass123!"},
+    )
+    assert res.status_code == 200
+    old_refresh = get_cookie_by_path(
+        client, name="refresh_token", path="/api/auth/users"
+    )
+
+    # change password
+    change_pass = await client.patch(
+        "/api/auth/users/me/change-password",
+        json={
+            "old_password": "StrongPass123!",
+            "new_password": "NewStrongPass456!",
+        },
+    )
+    assert change_pass.status_code == 200
+
+    # check whether user's is logged out or not
+    assert len(get_cookie_by_path(client, name="access_token", path="/")) == 0
+    assert (
+        len(get_cookie_by_path(client, name="refresh_token", path="/api/auth/users"))
+        == 0
+    )
+
+    # must be failed to refresh with the old token
+    client.cookies.set(
+        "refresh_token", old_refresh, domain="test", path="/api/auth/users"
+    )
+    retry_res = await client.post("/api/auth/users/refresh-token")
+    assert retry_res.status_code == 401
