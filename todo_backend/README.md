@@ -436,8 +436,8 @@ my_project/
 
 ### pytest CLI commands
 
-`pytest` -- to run all tests at a time.
-`pytest -v` -- to see all tests in deatils.
-`pytest -s` -- shows `print()` statement in terminal.
-`pytest tests/test_file.py` -- to run a certain test file.
-`pytest tests/test_auth_flow.py::test_2` -- to run a certain test/operation.
+- `pytest` -- to run all tests at a time.
+- `pytest -v` -- to see all tests in deatils.
+- `pytest -s` -- shows `print()` statement in terminal.
+- `pytest tests/test_file.py` -- to run a certain test file.
+- `pytest tests/test_auth_flow.py::test_2` -- to run a certain test/operation.
