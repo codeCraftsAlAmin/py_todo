@@ -27,6 +27,10 @@ class EnvVars(BaseSettings):
     # test db
     TEST_TODO_DB: str
 
+    # reste pass
+    PASSWORD_RESET_TTL_SECONDS: int = 900
+    RESET_TOKEN_PREFIX: str
+
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
 

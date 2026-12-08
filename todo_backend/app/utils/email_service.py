@@ -16,6 +16,7 @@ conf = ConnectionConfig(
 )
 
 
+# verification email
 async def send_verification_otp_email(email: str, otp: str) -> None:
     html = f"""
     <div style="font-family: Arial, sans-serif; max-width: 480px; margin: auto; padding: 24px; border: 1px solid #e5e7eb; border-radius: 10px;">
@@ -40,4 +41,32 @@ async def send_verification_otp_email(email: str, otp: str) -> None:
         await fm.send_message(message)
     except Exception as e:
         logger.error(f"Failed to send verification OTP email to {email}. Error: {e}")
+        raise
+
+
+# reset password email
+async def send_password_reset_email(
+    recipient_email: str,
+    reset_token: str,
+    reset_base_url: str = "http://localhost:3000/reset-password",
+) -> None:
+    reset_link = f"{reset_base_url}?token={reset_token}"
+    html = f"""
+        <p>Use the following link to reset your password (valid for 15 minutes):</p>
+        <p><a href="{reset_link}">Reset Password</a></p>
+        <p>If you did not request this, please ignore this email.</p>
+        """
+
+    message = MessageSchema(
+        subject="Reset your password",
+        recipients=[recipient_email],
+        body=html,
+        subtype=MessageType.html,
+    )
+
+    fm = FastMail(conf)
+    try:
+        await fm.send_message(message)
+    except Exception as e:
+        logger.error(f"Failed to send reset mail to {recipient_email}. Error: {e}")
         raise

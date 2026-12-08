@@ -15,8 +15,13 @@ from ..config.security import hash_password, verify_password
 from ..models.users_model import User
 from ..repositories.user_repository import UserRepository
 from ..schemas.users_schema import UserChangePassword, UserCreate, UserLogin, UserUpdate
-from ..utils.email_service import send_verification_otp_email
+from ..utils.email_service import send_password_reset_email, send_verification_otp_email
 from ..utils.otp_service import generate_otp, is_resend_allowed, save_otp, verify_otp
+from ..utils.reset_pass_service import (
+    consume_password_reset_token,
+    create_password_reset_raw_token,
+    store_password_reset_token,
+)
 
 
 class UserService:
@@ -137,3 +142,35 @@ class UserService:
         # update the new pass in db
         user.hashed_password = hash_new_pass
         return await self.user_repo.update(user_data=user)
+
+    async def forgot_pass(self, email, background_tasks: BackgroundTasks):
+        user = await self.user_repo.get_by_email(email)
+
+        if user is not None:
+            raw_token = create_password_reset_raw_token()
+            await store_password_reset_token(raw_token=raw_token, user_id=user.id)
+            background_tasks.add_task(
+                send_password_reset_email,
+                recipient_email=user.email,
+                reset_token=raw_token,
+            )
+
+        return {
+            "message": "If an account with that email exists, a password reset link has been sent."
+        }
+
+    async def reset_pass(self, token: str, new_password: str):
+        user_id = await consume_password_reset_token(raw_token=token)
+
+        if not user_id:
+            raise ValueError("Invalid or expired password reset token.")
+
+        user = await self.user_repo.get_by_id(id=user_id)
+
+        if user is None:
+            raise UserNotFoundError(id=user.id)
+
+        user.hashed_password = hash_password(new_password)
+        await self.user_repo.update(user_data=user)
+
+        return str(user.id)

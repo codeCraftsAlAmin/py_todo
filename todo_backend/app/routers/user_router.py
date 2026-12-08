@@ -19,8 +19,10 @@ from ..config.settings import setting
 from ..models.users_model import User
 from ..repositories.user_repository import UserRepository
 from ..schemas.users_schema import (
+    ForgotPasswordRequest,
     MessageResponse,
     ResendOTPRequest,
+    ResetPasswordRequest,
     TokenResponse,
     UserChangePassword,
     UserCreate,
@@ -264,3 +266,28 @@ async def refresh_token(response: Response, token_data: TokenData):
     return {
         "message": "Access token refreshed successfully",
     }
+
+
+@router.post("/forgot-password", status_code=status.HTTP_200_OK)
+async def forgot_password(
+    payload: ForgotPasswordRequest, background_tasks: BackgroundTasks, db: SessionDep
+):
+    user_repo = UserRepository(db)
+    forgot_pass_service = user_service.UserService(user_repo)
+    return await forgot_pass_service.forgot_pass(
+        email=payload.email, background_tasks=background_tasks
+    )
+
+
+@router.post("/reset-password", status_code=status.HTTP_200_OK)
+async def reset_password(payload: ResetPasswordRequest, db: SessionDep):
+    user_repo = UserRepository(db)
+
+    reset_pass_service = user_service.UserService(user_repo)
+    user_id = await reset_pass_service.reset_pass(
+        token=payload.token, new_password=payload.new_password
+    )
+
+    await revoke_all_devices(user_id=user_id)
+
+    return {"message": "Password has been reset successfully. Please log in again."}
