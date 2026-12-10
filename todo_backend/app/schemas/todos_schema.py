@@ -35,12 +35,14 @@ class TodoResponse(TodoBase):
     is_deleted: bool
     created_at: datetime
 
-
-class TodoListResponse(BaseModel):
-    items: list[TodoResponse]
+    # class TodoListResponse(BaseModel):
+    #     items: list[TodoResponse]
 
     model_config = {
         "from_attributes": True,
         "extra": "forbid",
         "str_strip_whitespace": True,
     }
+
+
+# Used for API responses (Outgoing Data)

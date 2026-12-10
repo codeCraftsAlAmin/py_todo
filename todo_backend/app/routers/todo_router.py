@@ -2,6 +2,7 @@ import uuid
 from typing import Annotated, TypeAlias
 
 from fastapi import APIRouter, Depends, status
+from fastapi_pagination import Page, Params
 
 from ..config.dependencies import SessionDep
 from ..config.security import get_current_user
@@ -9,7 +10,6 @@ from ..models.users_model import User
 from ..repositories.todo_repository import TodoRepository
 from ..schemas.todos_schema import (
     TodoCreate,
-    TodoListResponse,
     TodoResponse,
     UpdateTodo,
 )
@@ -17,19 +17,20 @@ from ..services import todo_service
 
 router = APIRouter(prefix="/api/todos", tags=["Todos"])
 
+ParamsDep: TypeAlias = Annotated[Params, Depends()]
 CurrentUser: TypeAlias = Annotated[User, Depends(get_current_user)]
 
 
 # get own todos
 @router.get(
-    "/my-todos", response_model=TodoListResponse, status_code=status.HTTP_200_OK
+    "/my-todos", response_model=Page[TodoResponse], status_code=status.HTTP_200_OK
 )
-async def get_my_todos(db: SessionDep, current_user: CurrentUser):
+async def get_my_todos(db: SessionDep, current_user: CurrentUser, params: ParamsDep):
     todo_repo = TodoRepository(db)
     get_own_todos_service = todo_service.TodoService(todo_repo)
 
-    items = await get_own_todos_service.get_own_todos(id=current_user.id)
-    return {"items": items}
+    items = await get_own_todos_service.get_own_todos(id=current_user.id, params=params)
+    return items
 
 
 # get own todo by id
