@@ -27,6 +27,6 @@ async def consume_password_reset_token(raw_token: str) -> str | None:
     pipe = redis_client.pipeline()
     pipe.get(key)  # user_id from redis
     pipe.delete(key)  # how many keys were deleted
-    user_id, _ = pipe.execute()  # we need the user_id not the key
+    user_id, _ = await pipe.execute()  # we need the user_id not the key
 
     return str(user_id) if user_id else None

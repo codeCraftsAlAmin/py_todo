@@ -5,7 +5,7 @@ from app.config.security import hash_password
 from app.config.settings import setting
 from app.main import app
 from app.models.users_model import User
-from app.utils import rate_limiter, token_service
+from app.utils import rate_limiter, reset_pass_service, token_service
 from fakeredis import FakeAsyncRedis
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import text
@@ -51,6 +51,8 @@ async def fake_redis(monkeypatch):
     monkeypatch.setattr(token_service, "redis_client", redis)
     if hasattr(rate_limiter, "redis_client"):
         monkeypatch.setattr(rate_limiter, "redis_client", redis)
+    if hasattr(reset_pass_service, "redis_client"):
+        monkeypatch.setattr(reset_pass_service, "redis_client", redis)
 
     try:
         yield redis

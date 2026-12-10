@@ -1,6 +1,6 @@
 import uuid
 
-from fastapi import BackgroundTasks
+from fastapi import BackgroundTasks, HTTPException, status
 from fastapi_pagination import Page, Params
 
 from ..config.exceptions import (
@@ -163,7 +163,10 @@ class UserService:
         user_id = await consume_password_reset_token(raw_token=token)
 
         if not user_id:
-            raise ValueError("Invalid or expired password reset token.")
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Invalid or expired password reset token.",
+            )
 
         user = await self.user_repo.get_by_id(id=user_id)
 
