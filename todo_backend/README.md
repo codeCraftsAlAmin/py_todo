@@ -74,6 +74,8 @@ todo_backend/
 │      ├── otp_service.py
 │      ├── rate_limiter.py
 │      ├── token_service.py
+│      ├── reset_pass_service.py
+│      ├── cache_service.py
 │      └── email_service.py
 │
 ├── tests/
