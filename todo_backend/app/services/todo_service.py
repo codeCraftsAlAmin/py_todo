@@ -6,7 +6,11 @@ from ..config.exceptions import TodoNotFound
 from ..models.todos_model import Todo
 from ..repositories.todo_repository import TodoRepository
 from ..schemas.todos_schema import TodoCreate, TodoResponse, UpdateTodo
-from ..utils.cache_service import get_or_set_cache, my_todos_cache_key
+from ..utils.cache_service import (
+    get_or_set_cache,
+    my_todos_cache_key,
+    single_todo_cache_key,
+)
 
 
 class TodoService:
@@ -24,12 +28,22 @@ class TodoService:
         cached = await get_or_set_cache(key=key, ttl_seconds=60, fetcher=_fetch_from_db)
         return Page[TodoResponse].model_validate(cached)
 
-    async def find_by_id(self, id: uuid.UUID, user_id: uuid.UUID) -> Todo | None:
-        todo = await self.todo_repo.find(id=id, user_id=user_id)
+    async def find_by_id(self, id: uuid.UUID, user_id: uuid.UUID) -> TodoResponse:
 
-        if todo is None:
-            raise TodoNotFound(id=id)
-        return todo
+        key = single_todo_cache_key(todo_id=id, user_id=user_id)
+
+        async def _fetch_single_todo() -> dict:
+            todo = await self.todo_repo.find(id=id, user_id=user_id)
+            if todo is None:
+                raise TodoNotFound(id=id)
+
+            validate_todo = TodoResponse.model_validate(todo)
+            return validate_todo.model_dump(mode="json")
+
+        cached = await get_or_set_cache(
+            key=key, ttl_seconds=120, fetcher=_fetch_single_todo
+        )
+        return TodoResponse.model_validate(cached)
 
     async def create_todo(self, id: uuid.UUID, todo_payload: TodoCreate) -> Todo:
 
