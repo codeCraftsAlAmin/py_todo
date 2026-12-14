@@ -15,6 +15,10 @@ from ..config.security import hash_password, verify_password
 from ..models.users_model import User
 from ..repositories.user_repository import UserRepository
 from ..schemas.users_schema import UserChangePassword, UserCreate, UserLogin, UserUpdate
+from ..utils.cache_service import (
+    delete_cache_keys,
+    user_me_cache_key,
+)
 from ..utils.email_service import send_password_reset_email, send_verification_otp_email
 from ..utils.otp_service import generate_otp, is_resend_allowed, save_otp, verify_otp
 from ..utils.reset_pass_service import (
@@ -81,7 +85,8 @@ class UserService:
             raise DidntMatchVerifyOtp(message=message)
 
         user.is_verified = True
-        await self.user_repo.update(user_data=user)
+        updated_user = await self.user_repo.update(user_data=user)
+        await delete_cache_keys(user_me_cache_key(user_id=updated_user.id))
         return {"message": "Email verified successfully! You can now log in."}
 
     async def resend_verification_otp(
@@ -115,7 +120,8 @@ class UserService:
 
     async def delete_user(self, user: User):
         # user = await self.user_repo.get_by_id(id=id)
-        await self.user_repo.delete(user_data=user)
+        deleted_user = await self.user_repo.delete(user_data=user)
+        await delete_cache_keys(user_me_cache_key(user_id=deleted_user.id))
 
     async def update_user_info(self, id: uuid.UUID, user_data: UserUpdate) -> User:
         user = await self.user_repo.get_by_id(id)
@@ -124,8 +130,9 @@ class UserService:
 
         for key, value in updated_data.items():
             setattr(user, key, value)
-
-        return await self.user_repo.update(user_data=user)
+        updated_user = await self.user_repo.update(user_data=user)
+        await delete_cache_keys(user_me_cache_key(user_id=updated_user.id))
+        return updated_user
 
     async def change_password(self, id: uuid.UUID, passwords: UserChangePassword):
         user = await self.user_repo.get_by_id(id=id)
@@ -141,7 +148,9 @@ class UserService:
 
         # update the new pass in db
         user.hashed_password = hash_new_pass
-        return await self.user_repo.update(user_data=user)
+        updated_user = await self.user_repo.update(user_data=user)
+        await delete_cache_keys(user_me_cache_key(user_id=updated_user.id))
+        return updated_user
 
     async def forgot_pass(self, email, background_tasks: BackgroundTasks):
         user = await self.user_repo.get_by_email(email)
@@ -174,6 +183,6 @@ class UserService:
             raise UserNotFoundError(id=user.id)
 
         user.hashed_password = hash_password(new_password)
-        await self.user_repo.update(user_data=user)
-
+        updated_user = await self.user_repo.update(user_data=user)
+        await delete_cache_keys(user_me_cache_key(user_id=updated_user.id))
         return str(user.id)
