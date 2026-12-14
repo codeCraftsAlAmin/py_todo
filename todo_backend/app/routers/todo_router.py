@@ -55,7 +55,7 @@ async def create_todo(
 
     create_todo_service = todo_service.TodoService(todo_repo)
     return await create_todo_service.create_todo(
-        id=current_user.id, todo_payload=todo_payload
+        id=current_user.id, todo_payload=todo_payload, user_id=current_user.id
     )
 
 

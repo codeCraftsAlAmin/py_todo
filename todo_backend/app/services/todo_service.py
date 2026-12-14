@@ -7,6 +7,8 @@ from ..models.todos_model import Todo
 from ..repositories.todo_repository import TodoRepository
 from ..schemas.todos_schema import TodoCreate, TodoResponse, UpdateTodo
 from ..utils.cache_service import (
+    delete_cache_by_pattern,
+    delete_cache_keys,
     get_or_set_cache,
     my_todos_cache_key,
     single_todo_cache_key,
@@ -45,12 +47,18 @@ class TodoService:
         )
         return TodoResponse.model_validate(cached)
 
-    async def create_todo(self, id: uuid.UUID, todo_payload: TodoCreate) -> Todo:
+    async def create_todo(
+        self, id: uuid.UUID, user_id: uuid.UUID, todo_payload: TodoCreate
+    ) -> Todo:
 
         todo = todo_payload.model_dump()
         todo["user_id"] = id
 
         todo_data = Todo(**todo)
+        """
+        pagination and list count changes after createing a new todo so must delete the old entire my-todo cache
+        """
+        await delete_cache_by_pattern(f"cache:todos:user:{user_id}:*")
         return await self.todo_repo.create(todo_data)
 
     async def delete_todo(self, id: uuid.UUID, user_id: uuid.UUID):
@@ -58,6 +66,11 @@ class TodoService:
 
         if todo is None:
             raise TodoNotFound(id=id)
+        """
+        it changes certain todo's data and the entire my-todo list that's why 
+        """
+        await delete_cache_by_pattern(f"cache:todos:user:{user_id}:*")
+        await delete_cache_keys(single_todo_cache_key(todo_id=id, user_id=user_id))
         await self.todo_repo.delete(todo=todo)
 
     async def update_todo(
@@ -74,4 +87,6 @@ class TodoService:
             setattr(todo, key, value)
 
         updated_todo = await self.todo_repo.update(todo_data=todo)
+        await delete_cache_by_pattern(f"cache:todos:user:{user_id}:*")
+        await delete_cache_keys(single_todo_cache_key(todo_id=id, user_id=user_id))
         return updated_todo
