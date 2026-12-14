@@ -5,7 +5,8 @@ from fastapi_pagination import Page, Params
 from ..config.exceptions import TodoNotFound
 from ..models.todos_model import Todo
 from ..repositories.todo_repository import TodoRepository
-from ..schemas.todos_schema import TodoCreate, UpdateTodo
+from ..schemas.todos_schema import TodoCreate, TodoResponse, UpdateTodo
+from ..utils.cache_service import get_or_set_cache, my_todos_cache_key
 
 
 class TodoService:
@@ -13,8 +14,15 @@ class TodoService:
         self.todo_repo = todo_repo
 
     async def get_own_todos(self, id: uuid.UUID, params: Params) -> Page[Todo | None]:
-        todo = await self.todo_repo.own_todos(id=id, params=params)
-        return todo
+        key = my_todos_cache_key(user_id=id, page=params.page, size=params.size)
+
+        async def _fetch_from_db() -> dict:
+            todo = await self.todo_repo.own_todos(id=id, params=params)
+            validate_todo = Page[TodoResponse].model_validate(todo)
+            return validate_todo.model_dump(mode="json")
+
+        cached = await get_or_set_cache(key=key, ttl_seconds=60, fetcher=_fetch_from_db)
+        return Page[TodoResponse].model_validate(cached)
 
     async def find_by_id(self, id: uuid.UUID, user_id: uuid.UUID) -> Todo | None:
         todo = await self.todo_repo.find(id=id, user_id=user_id)
