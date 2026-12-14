@@ -12,8 +12,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ..config.exceptions import UserNotFoundError
 from ..config.logger import logger
 from ..config.settings import setting
-from ..models.users_model import User
+
+# from ..models.users_model import User
 from ..repositories import user_repository
+from ..schemas.users_schema import UserResponse
+from ..utils.cache_service import get_or_set_cache, user_me_cache_key
 from ..utils.token_service import create_token_family, rotate_family_token
 from .db import get_db
 
@@ -74,7 +77,7 @@ async def create_refresh_token(data: dict) -> str:
 # get current user
 async def get_current_user(
     access_token: Annotated[str | None, Depends(cookie_scheme)], db: SessionDep
-) -> User:
+) -> UserResponse:
     if access_token is None:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -109,12 +112,19 @@ async def get_current_user(
         )
 
     user_repo = user_repository.UserRepository(db)
-    user = await user_repo.get_by_id(user_uuid)
+    key = user_me_cache_key(user_id=user_id)
 
-    if user is None:
-        raise UserNotFoundError(id=user_id)
-    logger.info(f"user info : {user}")
-    return user
+    async def _fetch_my_id() -> dict:
+        user = await user_repo.get_by_id(user_uuid)
+        if user is None:
+            raise UserNotFoundError(id=user_uuid)
+        logger.info(f"user info : {user}")
+
+        validate_user = UserResponse.model_validate(user)
+        return validate_user.model_dump(mode="json")
+
+    cached = await get_or_set_cache(key=key, ttl_seconds=300, fetcher=_fetch_my_id)
+    return UserResponse.model_validate(cached)
 
 
 # regenrate access token
