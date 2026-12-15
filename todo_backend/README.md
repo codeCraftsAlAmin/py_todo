@@ -443,3 +443,15 @@ my_project/
 - `pytest -s` -- shows `print()` statement in terminal.
 - `pytest tests/test_file.py` -- to run a certain test file.
 - `pytest tests/test_auth_flow.py::test_2` -- to run a certain test/operation.
+
+---
+
+## Redis Data-Caching
+
+- create a `cache_service` file inside the utils folder. it helps to manage some common actions during data-caching
+
+- now use this funtions where to use & remeber to use `delete_caching` to `CREATE/PUT/PATCH/DELETE` operation
+
+- use `delete_pattern` when need to delete the entire caching with same prefix (e.g `f"cache:todos:user:{user_id}:*"`)
+
+---
