@@ -9,6 +9,7 @@ dependencies = [
     "fastapi-mail>=1.6.8",
     "fastapi-pagination>=0.16.0",
     "fastapi[standard]>=0.142.2",
+    "gunicorn>=27.0.1",
     "httpx>=0.28.1",
     "loguru>=0.7.3",
     "psycopg[binary]>=3.3.6",
@@ -21,5 +22,5 @@ dependencies = [
     "python-dotenv>=1.2.3",
     "redis>=8.1.0",
     "sqlalchemy[asyncio]>=2.1.1",
-    "uvicorn>=0.54.0",
+    "uvicorn[standard]>=0.54.0",
 ]
