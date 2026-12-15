@@ -19,7 +19,7 @@ class TodoService:
     def __init__(self, todo_repo: TodoRepository):
         self.todo_repo = todo_repo
 
-    async def get_own_todos(self, id: uuid.UUID, params: Params) -> Page[Todo | None]:
+    async def get_own_todos(self, id: uuid.UUID, params: Params) -> Page[TodoResponse]:
         key = my_todos_cache_key(user_id=id, page=params.page, size=params.size)
 
         async def _fetch_from_db() -> dict:
@@ -47,31 +47,32 @@ class TodoService:
         )
         return TodoResponse.model_validate(cached)
 
-    async def create_todo(
-        self, id: uuid.UUID, user_id: uuid.UUID, todo_payload: TodoCreate
-    ) -> Todo:
+    async def create_todo(self, user_id: uuid.UUID, todo_payload: TodoCreate) -> Todo:
 
         todo = todo_payload.model_dump()
-        todo["user_id"] = id
+        todo["user_id"] = user_id
 
         todo_data = Todo(**todo)
+
+        created_todo = await self.todo_repo.create(todo_data)
         """
         pagination and list count changes after createing a new todo so must delete the old entire my-todo cache
         """
         await delete_cache_by_pattern(f"cache:todos:user:{user_id}:*")
-        return await self.todo_repo.create(todo_data)
+        return created_todo
 
     async def delete_todo(self, id: uuid.UUID, user_id: uuid.UUID):
         todo = await self.todo_repo.find(id=id, user_id=user_id)
 
         if todo is None:
             raise TodoNotFound(id=id)
+
+        await self.todo_repo.delete(todo=todo)
         """
-        it changes certain todo's data and the entire my-todo list that's why 
+        it changes certain todo's data and the entire my-todo list that's why must use thse two operations
         """
         await delete_cache_by_pattern(f"cache:todos:user:{user_id}:*")
         await delete_cache_keys(single_todo_cache_key(todo_id=id, user_id=user_id))
-        await self.todo_repo.delete(todo=todo)
 
     async def update_todo(
         self, id: uuid.UUID, payload: UpdateTodo, user_id: uuid.UUID
